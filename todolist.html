@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+        
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .form-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .form-container input,
+        .form-container select {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        
+        .form-container button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        .form-container button:hover {
+            background: #0056b3;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        th {
+            background: #007bff;
+            color: white;
+        }
+        
+        .actions button {
+            margin: 0 5px;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        .edit-btn {
+            background: #ffc107;
+            color: white;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Todo List</h2>
+
+    <!-- Input Form -->
+    <div class="form-container">
+        <input type="text" id="taskName" placeholder="Task Name">
+        <input type="date" id="startDate">
+        <input type="date" id="dueDate">
+        <select id="priority">
+      <option value="Low">Low</option>
+      <option value="Medium" selected>Medium</option>
+      <option value="High">High</option>
+    </select>
+        <select id="status">
+      <option value="Pending" selected>Pending</option>
+      <option value="Completed">Completed</option>
+    </select>
+        <button id="addBtn">Add</button>
+    </div>
+
+    <!-- Task Table -->
+    <table>
+        <thead>
+            <tr>
+                <th>Task Name</th>
+                <th>Start Date</th>
+                <th>Due Date</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="taskTable"></tbody>
+    </table>
+
+    <script>
+        const taskTable = document.getElementById("taskTable");
+        const addBtn = document.getElementById("addBtn");
+
+        let editIndex = null;
+
+        addBtn.addEventListener("click", () => {
+            const taskName = document.getElementById("taskName").value;
+            const startDate = document.getElementById("startDate").value;
+            const dueDate = document.getElementById("dueDate").value;
+            const priority = document.getElementById("priority").value;
+            const status = document.getElementById("status").value;
+
+            if (!taskName || !startDate || !dueDate) {
+                alert("Please fill all fields!");
+                return;
+            }
+
+            if (editIndex === null) {
+                // Add new row
+                const row = taskTable.insertRow();
+                row.innerHTML = `
+          <td>${taskName}</td>
+          <td>${startDate}</td>
+          <td>${dueDate}</td>
+          <td>${priority}</td>
+          <td>${status}</td>
+          <td class="actions">
+            <button class="edit-btn">Edit</button>
+            <button class="delete-btn">Delete</button>
+          </td>
+        `;
+            } else {
+                // Update existing row
+                const row = taskTable.rows[editIndex];
+                row.cells[0].innerText = taskName;
+                row.cells[1].innerText = startDate;
+                row.cells[2].innerText = dueDate;
+                row.cells[3].innerText = priority;
+                row.cells[4].innerText = status;
+                editIndex = null;
+                addBtn.textContent = "Add";
+            }
+
+            // Reset inputs
+            document.getElementById("taskName").value = "";
+            document.getElementById("startDate").value = "";
+            document.getElementById("dueDate").value = "";
+            document.getElementById("priority").value = "Medium";
+            document.getElementById("status").value = "Pending";
+        });
+
+        // Handle Edit/Delete with Event Delegation
+        taskTable.addEventListener("click", (e) => {
+            if (e.target.classList.contains("delete-btn")) {
+                e.target.closest("tr").remove();
+            } else if (e.target.classList.contains("edit-btn")) {
+                const row = e.target.closest("tr");
+                editIndex = row.rowIndex - 1;
+
+                document.getElementById("taskName").value = row.cells[0].innerText;
+                document.getElementById("startDate").value = row.cells[1].innerText;
+                document.getElementById("dueDate").value = row.cells[2].innerText;
+                document.getElementById("priority").value = row.cells[3].innerText;
+                document.getElementById("status").value = row.cells[4].innerText;
+
+                addBtn.textContent = "Update";
+            }
+        });
+    </script>
+</body>
+
+</html>
